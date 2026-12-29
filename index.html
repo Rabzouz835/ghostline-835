@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>835 Ghostline — RABZOUZ (V6)</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+  <meta name="theme-color" content="#080c0a">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #080c0a;
+      --card: #101714;
+      --card-2: #151f1b;
+      --border: #22332c;
+      --green: #19e66b;
+      --text: #eef7f2;
+      --muted: #8fa399;
+      --danger: #ff4d5e;
+      --warn: #f5b942;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px 12px 40px;
+    }
+    .app { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+      flex-shrink: 0;
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .title { font-weight: 800; font-size: 15px; letter-spacing: 0.2px; }
+    .subtitle { font-size: 11px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .pill-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.active { border-color: var(--green); color: var(--green); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; }
+    .badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .badge.ok { color: var(--green); border-color: rgba(25,230,107,0.4); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 0; }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.06s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-green { background: var(--green); color: #04130a; }
+    .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+    input, textarea {
+      width: 100%;
+      background: #0b110e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--green); }
+    .my-code-box {
+      background: #0b110e;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--green);
+      word-break: break-all;
+    }
+    .input-with-btn { display: flex; gap: 8px; align-items: center; }
+    .input-with-btn input { flex: 1; }
+    .input-with-btn button { flex: 0 0 auto; }
+    .contact-list { display: flex; flex-direction: column; gap: 8px; }
+    .contact-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .contact-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .contact-name { font-weight: 800; font-size: 13px; }
+    .contact-code { font-family: monospace; font-size: 11px; color: var(--muted); word-break: break-all; }
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .video-box {
+      position: relative;
+      background: #050807;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #050807;
+    }
+    .video-label {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 8px;
+    }
+    .chat-log {
+      background: #0b110e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      max-width: 84%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .msg.me { align-self: flex-end; background: #143824; border: 1px solid #23633f; }
+    .msg.peer { align-self: flex-start; background: var(--card-2); border: 1px solid var(--border); }
+    .msg.sys { align-self: center; background: transparent; color: var(--muted); font-size: 11px; text-align: center; }
+    .msg-meta { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .msg img, .msg video { max-width: 100%; border-radius: 8px; margin-top: 6px; max-height: 200px; }
+    body.brume-on .chat-log .msg:not(.sys) { filter: blur(6px); transition: filter 0.2s ease; }
+    body.brume-on .chat-log .msg:not(.sys):active,
+    body.brume-on .chat-log .msg:not(.sys):hover { filter: none; }
+    .emoji-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .emoji-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      font-size: 15px;
+      border-radius: 10px;
+      color: var(--text);
+    }
+    .gif-panel {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #0b110e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .gif-panel.open { display: grid; }
+    .gif-item {
+      width: 100%;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div id="statusDot" class="dot"></div>
+        <div>
+          <div class="title">835 Ghostline — RABZOUZ</div>
+          <div id="statusText" class="subtitle">Discernement 835 · V6 · Initialisation...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="fsBtn" class="pill-btn" type="button">Plein écran</button>
+        <button id="brumeBtn" class="pill-btn" type="button">Brume : OFF</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Connexion directe (P2P)</div>
+        <div id="connBadge" class="badge">Hors ligne</div>
+      </div>
+      <div id="myCodeBox" class="my-code-box">Génération de ton code 835...</div>
+      <div class="row">
+        <button id="genBtn" class="btn-green" type="button">Générer 835</button>
+        <button id="copyBtn" class="btn-dark" type="button">Copier code</button>
+      </div>
+      <div class="row">
+        <button id="shareBtn" class="btn-dark" type="button">Partager (autre source)</button>
+        <button id="clearLogBtn" class="btn-dark" type="button">Vider journal</button>
+      </div>
+      <div class="input-with-btn">
+        <input id="remoteCodeInput" type="text" placeholder="Code / ID distant (répertoire ou autre source)" />
+        <button id="pasteBtn" class="btn-dark" type="button">Coller</button>
+      </div>
+      <button id="connectBtn" class="btn-green" type="button">Connecter au pair</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Répertoire de contacts</div>
+        <div id="contactCount" class="badge">0 contact</div>
+      </div>
+      <input id="contactNameInput" type="text" placeholder="Nom du contact (ex. Chérie, Ami...)" />
+      <input id="contactCodeInput" type="text" placeholder="Code SALLE-835-... ou ID Peer" />
+      <button id="addContactBtn" class="btn-dark" type="button">Ajouter au répertoire</button>
+      <div id="contactList" class="contact-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Appel audio &amp; visio</div>
+        <div id="callBadge" class="badge">Entrez un code cible d'abord</div>
+      </div>
+      <div class="video-grid">
+        <div class="video-box">
+          <video id="localVideo" autoplay playsinline muted></video>
+          <div class="video-label">Toi (Caméra locale)</div>
+        </div>
+        <div class="video-box">
+          <video id="remoteVideo" autoplay playsinline></video>
+          <div class="video-label">Contact (Distant)</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="audioCallBtn" class="btn-green" type="button">Appel audio</button>
+        <button id="videoCallBtn" class="btn-green" type="button">Appel visio</button>
+      </div>
+      <div class="row">
+        <button id="micToggleBtn" class="btn-dark" type="button">Micro : ON</button>
+        <button id="camSwitchBtn" class="btn-dark" type="button">Caméra : Avant</button>
+        <button id="hangupBtn" class="btn-danger" type="button">Raccrocher</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Messagerie chiffrée (AES-GCM)</div>
+        <div class="badge ok">E2E Local</div>
+      </div>
+      <div id="chatLog" class="chat-log"></div>
+      <div class="emoji-bar">
+        <button class="emoji-btn" type="button" data-emoji="❤️">❤️</button>
+        <button class="emoji-btn" type="button" data-emoji="😂">😂</button>
+        <button class="emoji-btn" type="button" data-emoji="🔥">🔥</button>
+        <button class="emoji-btn" type="button" data-emoji="👍">👍</button>
+        <button class="emoji-btn" type="button" data-emoji="😘">😘</button>
+        <button id="gifToggleBtn" class="emoji-btn" type="button">GIF</button>
+        <label class="emoji-btn" style="cursor:pointer;">
+          Photo/Vidéo
+          <input id="mediaInput" type="file" accept="image/*,video/*" style="display:none;" />
+        </label>
+      </div>
+      <div id="gifPanel" class="gif-panel"></div>
+      <div class="input-with-btn">
+        <input id="msgInput" type="text" placeholder="Écrire un message privé..." />
+        <button id="sendBtn" class="btn-green" type="button">Envoyer</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const STORAGE_CONTACTS = "ghostline_835_contacts_v6";
+      const SECRET_SALT = "835-GHOSTLINE-RABZOUZ-DISCERNEMENT";
+      let peer = null;
+      let dataConn = null;
+      let currentCall = null;
+      let localStream = null;
+      let myCode = "";
+      let micEnabled = true;
+      let facingMode = "user";
+      let brumeOn = false;
+
+      const GIFS = [
+        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2R2Z3l5aW12bG12bG12bG12bG12bG12bG12bG12bG12/3o7abKhOpu0NwenH3O/giphy.gif",
+        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2R2Z3l5aW12bG12bG12bG12bG12bG12bG12bG12bG12/l0MYt5jPR6QX5pnqM/giphy.gif",
+        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2R2Z3l5aW12bG12bG12bG12bG12bG12bG12bG12bG12/26u4cqiYI30juCOGY/giphy.gif",
+        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2R2Z3l5aW12bG12bG12bG12bG12bG12bG12bG12bG12/3oriO0OEd9QIDdllqo/giphy.gif",
+        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2R2Z3l5aW12bG12bG12bG12bG12bG12bG12bG12bG12/xT9IgG50Fb7Mi0prBC/giphy.gif",
+        "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2R2Z3l5aW12bG12bG12bG12bG12bG12bG12bG12bG12/l4pTfx2qLszoacZRS/giphy.gif"
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const statusDot = $("statusDot");
+      const statusText = $("statusText");
+      const connBadge = $("connBadge");
+      const callBadge = $("callBadge");
+      const myCodeBox = $("myCodeBox");
+      const remoteCodeInput = $("remoteCodeInput");
+      const chatLog = $("chatLog");
+      const localVideo = $("localVideo");
+      const remoteVideo = $("remoteVideo");
+
+      function addSystemMsg(text) {
+        const div = document.createElement("div");
+        div.className = "msg sys";
+        div.textContent = text;
+        chatLog.appendChild(div);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function appendMessage({ fromMe, text, mediaUrl, mediaType }) {
+        const div = document.createElement("div");
+        div.className = "msg " + (fromMe ? "me" : "peer");
+        if (text) {
+          const p = document.createElement("div");
+          p.textContent = text;
+          div.appendChild(p);
+        }
+        if (mediaUrl) {
+          if (mediaType && mediaType.startsWith("video/")) {
+            const v = document.createElement("video");
+            v.src = mediaUrl;
+            v.controls = true;
+            v.playsInline = true;
+            div.appendChild(v);
+          } else {
+            const img = document.createElement("img");
+            img.src = mediaUrl;
+            img.alt = "Média";
+            div.appendChild(img);
+          }
+        }
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const now = new Date();
+        meta.textContent = (fromMe ? "Toi · " : "Contact · ") +
+          now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        div.appendChild(meta);
+        chatLog.appendChild(div);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      async function getCryptoKey(roomSecret) {
+        const enc = new TextEncoder();
+        const baseKey = await crypto.subtle.importKey(
+          "raw",
+          enc.encode(SECRET_SALT + ":" + roomSecret),
+          "PBKDF2",
+          false,
+          ["deriveKey"]
+        );
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: enc.encode("835-salt"), iterations: 50000, hash: "SHA-256" },
+          baseKey,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+
+      async function encryptPayload(obj, secret) {
+        const key = await getCryptoKey(secret);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const encoded = new TextEncoder().encode(JSON.stringify(obj));
+        const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+        return {
+          iv: Array.from(iv),
+          data: Array.from(new Uint8Array(cipher))
+        };
+      }
+
+      async function decryptPayload(packet, secret) {
+        const key = await getCryptoKey(secret);
+        const iv = new Uint8Array(packet.iv);
+        const data = new Uint8Array(packet.data);
+        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+        return JSON.parse(new TextDecoder().decode(plain));
+      }
+
+      function makeRandom835Code() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let part = "";
+        for (let i = 0; i < 6; i++) {
+          part += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return "SALLE-835-" + part;
+      }
+
+      function setConnectedUI(connected, remoteId) {
+        if (connected) {
+          connBadge.textContent = "Connecté";
+          connBadge.className = "badge ok";
+          callBadge.textContent = "Prêt à appeler";
+          callBadge.className = "badge ok";
+          if (remoteId) remoteCodeInput.value = remoteId;
+        } else {
+          connBadge.textContent = "En attente";
+          connBadge.className = "badge";
+          callBadge.textContent = remoteCodeInput.value.trim() ? "Cible prête" : "Entrez un code cible d'abord";
+          callBadge.className = "badge";
+        }
+      }
+
+      function setupDataConnection(conn) {
+        if (dataConn && dataConn !== conn) {
+          try { dataConn.close(); } catch (e) {}
+        }
+        dataConn = conn;
+        const sharedSecret = [myCode, conn.peer].sort().join("|");
+
+        conn.on("open", () => {
+          setConnectedUI(true, conn.peer);
+          addSystemMsg("Liaison chiffrée établie avec " + conn.peer);
+        });
+
+        conn.on("data", async (raw) => {
+          try {
+            const payload = await decryptPayload(raw, sharedSecret);
+            appendMessage({
+              fromMe: false,
+              text: payload.text || "",
+              mediaUrl: payload.mediaUrl || "",
+              mediaType: payload.mediaType || ""
+            });
+          } catch (err) {
+            addSystemMsg("Message reçu non déchiffrable (code différent).");
+          }
+        });
+
+        conn.on("close", () => {
+          setConnectedUI(false);
+          addSystemMsg("Connexion fermée avec le contact.");
+        });
+      }
+
+      async function getMediaStream(withVideo) {
+        if (localStream) {
+          localStream.getTracks().forEach((t) => t.stop());
+          localStream = null;
+        }
+        const constraints = {
+          audio: true,
+          video: withVideo ? { facingMode: facingMode } : false
+        };
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        localStream = stream;
+        localVideo.srcObject = stream;
+        localVideo.muted = true;
+        await localVideo.play().catch(() => {});
+        stream.getAudioTracks().forEach((t) => (t.enabled = micEnabled));
+        return stream;
+      }
+
+      function bindCallEvents(call) {
+        if (currentCall && currentCall !== call) {
+          try { currentCall.close(); } catch (e) {}
+        }
+        currentCall = call;
+        callBadge.textContent = "Appel en cours...";
+        callBadge.className = "badge ok";
+
+        call.on("stream", async (remoteStream) => {
+          remoteVideo.srcObject = remoteStream;
+          await remoteVideo.play().catch(() => {});
+          callBadge.textContent = "En ligne (Audio/Visio)";
+          callBadge.className = "badge ok";
+        });
+
+        call.on("close", () => {
+          endCallCleanup();
+          addSystemMsg("Appel terminé.");
+        });
+
+        call.on("error", () => {
+          endCallCleanup();
+          addSystemMsg("Erreur pendant l'appel audio/visio.");
+        });
+      }
+
+      function endCallCleanup() {
+        if (currentCall) {
+          try { currentCall.close(); } catch (e) {}
+          currentCall = null;
+        }
+        if (localStream) {
+          localStream.getTracks().forEach((t) => t.stop());
+          localStream = null;
+        }
+        localVideo.srcObject = null;
+        remoteVideo.srcObject = null;
+        setConnectedUI(Boolean(dataConn && dataConn.open));
+      }
+
+      functi
